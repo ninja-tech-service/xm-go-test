@@ -1,0 +1,22 @@
+# Binaries
+/bin/
+*.exe
+*.out
+server
+
+# Test & coverage artifacts
+*.test
+coverage.out
+coverage.html
+
+# Local environment / secrets
+.env
+*.local
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Go build cache (if ever vendored locally)
+/vendor/

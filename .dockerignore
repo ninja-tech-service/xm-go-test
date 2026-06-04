@@ -1,0 +1,16 @@
+# Keep the build context small and the image clean.
+.git
+.gitignore
+.dockerignore
+*.md
+README*
+docs/
+.env
+*.local
+bin/
+vendor/
+coverage.out
+coverage.html
+*.test
+# The assignment PDF should never end up in the image.
+*.pdf
