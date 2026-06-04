@@ -58,7 +58,7 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (domain.Company, e
 		return domain.Company{}, err
 	}
 
-	ev, err := newEvent(domain.EventCompanyCreated, c)
+	ev, err := newSnapshotEvent(domain.EventCompanyCreated, c)
 	if err != nil {
 		return domain.Company{}, err
 	}
@@ -83,7 +83,7 @@ func (s *Service) Patch(ctx context.Context, id uuid.UUID, in PatchInput) (domai
 		return domain.Company{}, err
 	}
 
-	ev, err := newEvent(domain.EventCompanyUpdated, c)
+	ev, err := newSnapshotEvent(domain.EventCompanyUpdated, c)
 	if err != nil {
 		return domain.Company{}, err
 	}
@@ -94,7 +94,7 @@ func (s *Service) Patch(ctx context.Context, id uuid.UUID, in PatchInput) (domai
 }
 
 func (s *Service) Delete(ctx context.Context, id uuid.UUID) error {
-	ev, err := newEvent(domain.EventCompanyDeleted, domain.Company{ID: id})
+	ev, err := newDeleteEvent(id)
 	if err != nil {
 		return err
 	}
@@ -124,17 +124,17 @@ func (in PatchInput) applyTo(c *domain.Company) {
 	}
 }
 
-type eventPayload struct {
+type companySnapshot struct {
 	ID                uuid.UUID   `json:"id"`
-	Name              string      `json:"name,omitempty"`
-	Description       string      `json:"description,omitempty"`
-	AmountOfEmployees int         `json:"amount_of_employees,omitempty"`
-	Registered        bool        `json:"registered,omitempty"`
-	Type              domain.Type `json:"type,omitempty"`
+	Name              string      `json:"name"`
+	Description       string      `json:"description"`
+	AmountOfEmployees int         `json:"amount_of_employees"`
+	Registered        bool        `json:"registered"`
+	Type              domain.Type `json:"type"`
 }
 
-func newEvent(eventType string, c domain.Company) (domain.OutboxEvent, error) {
-	payload, err := json.Marshal(eventPayload{
+func newSnapshotEvent(eventType string, c domain.Company) (domain.OutboxEvent, error) {
+	payload, err := json.Marshal(companySnapshot{
 		ID:                c.ID,
 		Name:              c.Name,
 		Description:       c.Description,
@@ -145,10 +145,22 @@ func newEvent(eventType string, c domain.Company) (domain.OutboxEvent, error) {
 	if err != nil {
 		return domain.OutboxEvent{}, fmt.Errorf("marshal event payload: %w", err)
 	}
+	return event(eventType, c.ID, payload), nil
+}
+
+func newDeleteEvent(id uuid.UUID) (domain.OutboxEvent, error) {
+	payload, err := json.Marshal(map[string]string{"id": id.String()})
+	if err != nil {
+		return domain.OutboxEvent{}, fmt.Errorf("marshal event payload: %w", err)
+	}
+	return event(domain.EventCompanyDeleted, id, payload), nil
+}
+
+func event(eventType string, aggregateID uuid.UUID, payload []byte) domain.OutboxEvent {
 	return domain.OutboxEvent{
 		ID:          uuid.New(),
-		AggregateID: c.ID,
+		AggregateID: aggregateID,
 		Type:        eventType,
 		Payload:     payload,
-	}, nil
+	}
 }

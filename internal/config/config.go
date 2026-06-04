@@ -13,6 +13,15 @@ type Config struct {
 	Log      LogConfig      `yaml:"log"`
 	Postgres PostgresConfig `yaml:"postgres"`
 	Auth     AuthConfig     `yaml:"auth"`
+	Kafka    KafkaConfig    `yaml:"kafka"`
+}
+
+type KafkaConfig struct {
+	Enabled      bool          `yaml:"enabled" env:"KAFKA_ENABLED" env-default:"true"`
+	Brokers      []string      `yaml:"brokers" env:"KAFKA_BROKERS" env-separator:"," env-default:"localhost:9092"`
+	Topic        string        `yaml:"topic" env:"KAFKA_TOPIC" env-default:"companies.events"`
+	PollInterval time.Duration `yaml:"poll_interval" env:"KAFKA_RELAY_POLL_INTERVAL" env-default:"2s"`
+	BatchSize    int           `yaml:"batch_size" env:"KAFKA_RELAY_BATCH_SIZE" env-default:"100"`
 }
 
 type AuthConfig struct {

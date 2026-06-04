@@ -1,6 +1,10 @@
 package domain
 
-import "github.com/google/uuid"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 const (
 	EventCompanyCreated = "company.created"
@@ -15,4 +19,5 @@ type OutboxEvent struct {
 	AggregateID uuid.UUID
 	Type        string
 	Payload     []byte
+	OccurredAt  time.Time
 }

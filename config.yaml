@@ -19,3 +19,11 @@ auth:
   issuer: xm-companies
   username: admin
   password: admin
+
+kafka:
+  enabled: true
+  brokers:
+    - localhost:9092
+  topic: companies.events
+  poll_interval: 2s
+  batch_size: 100
