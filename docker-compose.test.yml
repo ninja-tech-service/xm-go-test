@@ -13,6 +13,28 @@ services:
       timeout: 3s
       retries: 15
 
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
   migrate:
     image: migrate/migrate:v4.18.1
     depends_on:
@@ -30,6 +52,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      kafka:
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
     working_dir: /src
@@ -39,7 +63,10 @@ services:
     environment:
       GOFLAGS: -buildvcs=false
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/companies?sslmode=disable
-    command: ["go", "test", "-tags=integration", "./..."]
+      KAFKA_BROKERS: kafka:9092
+      KAFKA_TOPIC: companies.events
+    # -p 1 serializes packages so integration suites don't share the DB concurrently.
+    command: ["go", "test", "-tags=integration", "-p", "1", "./..."]
 
 volumes:
   gocache:
