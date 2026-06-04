@@ -61,6 +61,6 @@ test-integration:
 
 ## lint: run golangci-lint
 lint:
-	docker run --rm -v "$(CURDIR)":/src -w /src -e GOFLAGS=-buildvcs=false golangci/golangci-lint:v1.61.0 golangci-lint run
+	docker run --rm -v "$(CURDIR)":/src -w /src -e GOFLAGS=-buildvcs=false golangci/golangci-lint:v2.6.0 golangci-lint run
 
 .PHONY: help up down logs ps build migrate-up migrate-down tidy fmt vet test test-integration lint
