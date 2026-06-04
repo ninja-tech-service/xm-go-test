@@ -11,38 +11,46 @@ import (
 
 type ReadinessFunc func(context.Context) error
 
-func NewRouter(log *slog.Logger, ready ReadinessFunc) http.Handler {
+type Deps struct {
+	Logger    *slog.Logger
+	Ready     ReadinessFunc
+	Companies CompanyService
+}
+
+func NewRouter(d Deps) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
-	r.Use(requestLogger(log))
+	r.Use(requestLogger(d.Logger))
 	r.Use(middleware.Recoverer)
 
 	r.Get("/healthz", liveHandler)
-	r.Get("/readyz", readyHandler(ready))
+	r.Get("/readyz", readyHandler(d.Ready))
+
+	companies := newCompanyHandler(d.Companies, d.Logger)
+	r.Route("/api/v1/companies", func(r chi.Router) {
+		r.Post("/", companies.create)
+		r.Get("/{id}", companies.get)
+		r.Patch("/{id}", companies.patch)
+		r.Delete("/{id}", companies.delete)
+	})
 
 	return r
 }
 
 func liveHandler(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, `{"status":"ok"}`)
+	respondJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
 func readyHandler(ready ReadinessFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if ready != nil {
 			if err := ready(r.Context()); err != nil {
-				writeJSON(w, http.StatusServiceUnavailable, `{"status":"unavailable"}`)
+				respondJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unavailable"})
 				return
 			}
 		}
-		writeJSON(w, http.StatusOK, `{"status":"ok"}`)
+		respondJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	}
-}
-
-func writeJSON(w http.ResponseWriter, status int, body string) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_, _ = w.Write([]byte(body))
 }
