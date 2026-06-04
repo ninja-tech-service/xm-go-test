@@ -75,6 +75,9 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-companies}?sslmode=disable
       KAFKA_BROKERS: kafka:9092
       KAFKA_TOPIC: companies.events
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      AUTH_USERNAME: ${AUTH_USERNAME:-admin}
+      AUTH_PASSWORD: ${AUTH_PASSWORD:-admin}
 
 volumes:
   pgdata:

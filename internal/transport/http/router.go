@@ -7,6 +7,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/andersoncaylor/xm-companies/internal/auth"
 )
 
 type ReadinessFunc func(context.Context) error
@@ -15,6 +17,8 @@ type Deps struct {
 	Logger    *slog.Logger
 	Ready     ReadinessFunc
 	Companies CompanyService
+	Tokens    *auth.TokenManager
+	Authn     *auth.Authenticator
 }
 
 func NewRouter(d Deps) http.Handler {
@@ -28,12 +32,19 @@ func NewRouter(d Deps) http.Handler {
 	r.Get("/healthz", liveHandler)
 	r.Get("/readyz", readyHandler(d.Ready))
 
+	authH := newAuthHandler(d.Tokens, d.Authn)
+	r.Post("/api/v1/auth/login", authH.login)
+
 	companies := newCompanyHandler(d.Companies, d.Logger)
 	r.Route("/api/v1/companies", func(r chi.Router) {
-		r.Post("/", companies.create)
 		r.Get("/{id}", companies.get)
-		r.Patch("/{id}", companies.patch)
-		r.Delete("/{id}", companies.delete)
+
+		r.Group(func(r chi.Router) {
+			r.Use(requireAuth(d.Tokens))
+			r.Post("/", companies.create)
+			r.Patch("/{id}", companies.patch)
+			r.Delete("/{id}", companies.delete)
+		})
 	})
 
 	return r
