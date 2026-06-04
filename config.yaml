@@ -8,3 +8,7 @@ server:
 log:
   level: info
   format: json
+
+postgres:
+  url: postgres://postgres:postgres@localhost:5432/companies?sslmode=disable
+  max_conns: 10

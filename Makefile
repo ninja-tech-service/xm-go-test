@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 
 COMPOSE := docker compose
-GO_IMAGE := golang:1.23-alpine
+GO_IMAGE := golang:1.25-alpine
 GO_RUN := docker run --rm -v "$(CURDIR)":/src -w /src -e GOFLAGS=-buildvcs=false $(GO_IMAGE)
 
 ## help: list available targets
@@ -52,8 +52,15 @@ vet:
 test:
 	$(GO_RUN) go test ./...
 
+## test-integration: run integration tests in an isolated compose network
+test-integration:
+	@docker compose -f docker-compose.test.yml run --rm tests; \
+	code=$$?; \
+	docker compose -f docker-compose.test.yml down -v >/dev/null 2>&1; \
+	exit $$code
+
 ## lint: run golangci-lint
 lint:
 	docker run --rm -v "$(CURDIR)":/src -w /src -e GOFLAGS=-buildvcs=false golangci/golangci-lint:v1.61.0 golangci-lint run
 
-.PHONY: help up down logs ps build migrate-up migrate-down tidy fmt vet test lint
+.PHONY: help up down logs ps build migrate-up migrate-down tidy fmt vet test test-integration lint

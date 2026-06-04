@@ -9,8 +9,14 @@ import (
 )
 
 type Config struct {
-	Server ServerConfig `yaml:"server"`
-	Log    LogConfig    `yaml:"log"`
+	Server   ServerConfig   `yaml:"server"`
+	Log      LogConfig      `yaml:"log"`
+	Postgres PostgresConfig `yaml:"postgres"`
+}
+
+type PostgresConfig struct {
+	URL      string `yaml:"url" env:"DATABASE_URL" env-default:"postgres://postgres:postgres@localhost:5432/companies?sslmode=disable"`
+	MaxConns int32  `yaml:"max_conns" env:"DATABASE_MAX_CONNS" env-default:"10"`
 }
 
 type ServerConfig struct {

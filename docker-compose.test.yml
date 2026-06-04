@@ -1,0 +1,45 @@
+name: xm-companies-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: companies
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d companies"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    image: migrate/migrate:v4.18.1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations:ro
+    command:
+      - "-path=/migrations"
+      - "-database=postgres://postgres:postgres@postgres:5432/companies?sslmode=disable"
+      - "up"
+
+  tests:
+    image: golang:1.25-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    working_dir: /src
+    volumes:
+      - ./:/src
+      - gocache:/go
+    environment:
+      GOFLAGS: -buildvcs=false
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/companies?sslmode=disable
+    command: ["go", "test", "-tags=integration", "./..."]
+
+volumes:
+  gocache:
