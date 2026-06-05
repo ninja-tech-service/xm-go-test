@@ -18,12 +18,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/andersoncaylor/xm-companies/internal/auth"
-	"github.com/andersoncaylor/xm-companies/internal/config"
-	"github.com/andersoncaylor/xm-companies/internal/event"
-	"github.com/andersoncaylor/xm-companies/internal/repository/postgres"
-	"github.com/andersoncaylor/xm-companies/internal/service"
-	httptransport "github.com/andersoncaylor/xm-companies/internal/transport/http"
+	"github.com/ninja-tech-service/xm-go-test/internal/auth"
+	"github.com/ninja-tech-service/xm-go-test/internal/config"
+	"github.com/ninja-tech-service/xm-go-test/internal/event"
+	"github.com/ninja-tech-service/xm-go-test/internal/repository/postgres"
+	"github.com/ninja-tech-service/xm-go-test/internal/service"
+	httptransport "github.com/ninja-tech-service/xm-go-test/internal/transport/http"
 )
 
 func env(key, fallback string) string {
@@ -55,7 +55,7 @@ func setup(t *testing.T) *harness {
 
 	repo := postgres.NewRepository(pool)
 	svc := service.NewService(repo)
-	tokens := auth.NewTokenManager("e2e-secret", time.Hour, "xm-companies")
+	tokens := auth.NewTokenManager("e2e-secret", time.Hour, "xm-go-test")
 	authn := auth.NewAuthenticator("admin", "admin")
 
 	publisher := event.NewPublisher(brokers, topic)

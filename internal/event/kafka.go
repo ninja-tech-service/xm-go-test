@@ -8,7 +8,7 @@ import (
 
 	"github.com/segmentio/kafka-go"
 
-	"github.com/andersoncaylor/xm-companies/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
 )
 
 type Publisher struct {

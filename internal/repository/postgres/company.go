@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/andersoncaylor/xm-companies/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
 )
 
 const uniqueViolation = "23505"

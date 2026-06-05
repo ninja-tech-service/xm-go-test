@@ -1,8 +1,8 @@
 package http
 
 import (
-	"github.com/andersoncaylor/xm-companies/internal/domain"
-	"github.com/andersoncaylor/xm-companies/internal/service"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/service"
 )
 
 type createRequest struct {

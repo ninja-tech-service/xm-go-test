@@ -27,7 +27,7 @@ type KafkaConfig struct {
 type AuthConfig struct {
 	JWTSecret string        `yaml:"jwt_secret" env:"JWT_SECRET" env-default:"dev-secret-change-me"`
 	TokenTTL  time.Duration `yaml:"token_ttl" env:"JWT_TTL" env-default:"1h"`
-	Issuer    string        `yaml:"issuer" env:"JWT_ISSUER" env-default:"xm-companies"`
+	Issuer    string        `yaml:"issuer" env:"JWT_ISSUER" env-default:"xm-go-test"`
 	Username  string        `yaml:"username" env:"AUTH_USERNAME" env-default:"admin"`
 	Password  string        `yaml:"password" env:"AUTH_PASSWORD" env-default:"admin"`
 }

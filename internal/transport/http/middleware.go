@@ -8,7 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/andersoncaylor/xm-companies/internal/auth"
+	"github.com/ninja-tech-service/xm-go-test/internal/auth"
 )
 
 func requireAuth(tokens *auth.TokenManager) func(http.Handler) http.Handler {

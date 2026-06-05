@@ -16,7 +16,7 @@ postgres:
 auth:
   jwt_secret: dev-secret-change-me
   token_ttl: 1h
-  issuer: xm-companies
+  issuer: xm-go-test
   username: admin
   password: admin
 

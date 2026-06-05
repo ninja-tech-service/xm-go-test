@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/andersoncaylor/xm-companies/internal/config"
+	"github.com/ninja-tech-service/xm-go-test/internal/config"
 )
 
 type Server struct {

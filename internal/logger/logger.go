@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/andersoncaylor/xm-companies/internal/config"
+	"github.com/ninja-tech-service/xm-go-test/internal/config"
 )
 
 func New(cfg config.LogConfig) *slog.Logger {

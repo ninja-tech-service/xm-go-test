@@ -7,8 +7,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	swgui "github.com/swaggest/swgui/v5emb"
 
-	"github.com/andersoncaylor/xm-companies/internal/auth"
+	"github.com/ninja-tech-service/xm-go-test/internal/apidocs"
+	"github.com/ninja-tech-service/xm-go-test/internal/auth"
 )
 
 type ReadinessFunc func(context.Context) error
@@ -31,6 +33,9 @@ func NewRouter(d Deps) http.Handler {
 	r.Get("/healthz", liveHandler)
 	r.Get("/readyz", readyHandler(d.Ready))
 
+	r.Get("/openapi.yaml", specHandler)
+	r.Mount("/swagger", swgui.New("XM Companies API", "/openapi.yaml", "/swagger/"))
+
 	authH := newAuthHandler(d.Tokens, d.Authn)
 	r.Post("/api/v1/auth/login", authH.login)
 
@@ -47,6 +52,11 @@ func NewRouter(d Deps) http.Handler {
 	})
 
 	return r
+}
+
+func specHandler(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/yaml")
+	_, _ = w.Write(apidocs.OpenAPISpec)
 }
 
 func liveHandler(w http.ResponseWriter, _ *http.Request) {

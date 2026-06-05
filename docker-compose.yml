@@ -1,4 +1,4 @@
-name: xm-companies
+name: xm-go-test
 
 services:
   postgres:

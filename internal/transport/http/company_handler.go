@@ -14,8 +14,8 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
-	"github.com/andersoncaylor/xm-companies/internal/domain"
-	"github.com/andersoncaylor/xm-companies/internal/service"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/service"
 )
 
 const maxBodyBytes = 1 << 20 // 1 MiB

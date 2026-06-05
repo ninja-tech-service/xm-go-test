@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 
-	"github.com/andersoncaylor/xm-companies/internal/auth"
+	"github.com/ninja-tech-service/xm-go-test/internal/auth"
 )
 
 type authHandler struct {

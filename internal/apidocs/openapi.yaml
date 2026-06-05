@@ -1,0 +1,262 @@
+openapi: 3.0.3
+info:
+  title: XM Companies API
+  version: 1.0.0
+  description: |
+    Microservice for managing companies. Mutations require a JWT (obtain one via
+    `/api/v1/auth/login`). GET is public. Each mutation emits an event via a
+    transactional outbox to Kafka.
+servers:
+  - url: /
+paths:
+  /api/v1/auth/login:
+    post:
+      summary: Obtain a JWT
+      tags: [auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/companies:
+    post:
+      summary: Create a company
+      tags: [companies]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCompanyRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: A company with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/companies/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get a company by id
+      tags: [companies]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Partially update a company
+      description: Only fields present in the body are updated. An empty body is rejected.
+      tags: [companies]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchCompanyRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: A company with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete a company
+      tags: [companies]
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /healthz:
+    get:
+      summary: Liveness probe
+      tags: [health]
+      responses:
+        '200':
+          description: Alive
+  /readyz:
+    get:
+      summary: Readiness probe (checks the database)
+      tags: [health]
+      responses:
+        '200':
+          description: Ready
+        '503':
+          description: Not ready
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Company not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          example: admin
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        expires_in:
+          type: integer
+          example: 3600
+    Company:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 15
+        description:
+          type: string
+          maxLength: 3000
+        amount_of_employees:
+          type: integer
+        registered:
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CompanyType'
+    CompanyType:
+      type: string
+      enum: [Corporations, NonProfit, Cooperative, Sole Proprietorship]
+    CreateCompanyRequest:
+      type: object
+      required: [name, amount_of_employees, registered, type]
+      properties:
+        name:
+          type: string
+          maxLength: 15
+          example: Acme
+        description:
+          type: string
+          maxLength: 3000
+        amount_of_employees:
+          type: integer
+          example: 10
+        registered:
+          type: boolean
+          example: true
+        type:
+          $ref: '#/components/schemas/CompanyType'
+    PatchCompanyRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          maxLength: 15
+        description:
+          type: string
+          maxLength: 3000
+        amount_of_employees:
+          type: integer
+        registered:
+          type: boolean
+        type:
+          $ref: '#/components/schemas/CompanyType'
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string

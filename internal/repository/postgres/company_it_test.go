@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/andersoncaylor/xm-companies/internal/config"
-	"github.com/andersoncaylor/xm-companies/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/config"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
 )
 
 func newTestRepo(t *testing.T) *Repository {

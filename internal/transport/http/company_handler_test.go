@@ -15,13 +15,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/andersoncaylor/xm-companies/internal/auth"
-	"github.com/andersoncaylor/xm-companies/internal/domain"
-	"github.com/andersoncaylor/xm-companies/internal/service"
+	"github.com/ninja-tech-service/xm-go-test/internal/auth"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/service"
 )
 
 var (
-	testTokens = auth.NewTokenManager("test-secret", time.Hour, "xm-companies")
+	testTokens = auth.NewTokenManager("test-secret", time.Hour, "xm-go-test")
 	testAuthn  = auth.NewAuthenticator("admin", "secret")
 )
 

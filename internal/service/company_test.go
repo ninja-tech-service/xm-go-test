@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/andersoncaylor/xm-companies/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
 )
 
 type mockRepo struct {

@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/andersoncaylor/xm-companies/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
 )
 
 type Repository interface {

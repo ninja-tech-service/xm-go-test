@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/andersoncaylor/xm-companies/internal/domain"
+	"github.com/ninja-tech-service/xm-go-test/internal/domain"
 )
 
 type Store interface {

@@ -9,7 +9,7 @@ import (
 )
 
 func TestGenerateAndVerify(t *testing.T) {
-	m := NewTokenManager("secret", time.Hour, "xm-companies")
+	m := NewTokenManager("secret", time.Hour, "xm-go-test")
 
 	token, err := m.Generate("admin", time.Now())
 	require.NoError(t, err)
@@ -17,11 +17,11 @@ func TestGenerateAndVerify(t *testing.T) {
 	claims, err := m.Verify(token)
 	require.NoError(t, err)
 	assert.Equal(t, "admin", claims.Subject)
-	assert.Equal(t, "xm-companies", claims.Issuer)
+	assert.Equal(t, "xm-go-test", claims.Issuer)
 }
 
 func TestVerifyExpired(t *testing.T) {
-	m := NewTokenManager("secret", time.Hour, "xm-companies")
+	m := NewTokenManager("secret", time.Hour, "xm-go-test")
 
 	// Issued two hours ago with a one-hour TTL => already expired.
 	token, err := m.Generate("admin", time.Now().Add(-2*time.Hour))
@@ -32,8 +32,8 @@ func TestVerifyExpired(t *testing.T) {
 }
 
 func TestVerifyWrongSecret(t *testing.T) {
-	signer := NewTokenManager("secret-a", time.Hour, "xm-companies")
-	verifier := NewTokenManager("secret-b", time.Hour, "xm-companies")
+	signer := NewTokenManager("secret-a", time.Hour, "xm-go-test")
+	verifier := NewTokenManager("secret-b", time.Hour, "xm-go-test")
 
 	token, err := signer.Generate("admin", time.Now())
 	require.NoError(t, err)
@@ -43,7 +43,7 @@ func TestVerifyWrongSecret(t *testing.T) {
 }
 
 func TestVerifyTampered(t *testing.T) {
-	m := NewTokenManager("secret", time.Hour, "xm-companies")
+	m := NewTokenManager("secret", time.Hour, "xm-go-test")
 	token, err := m.Generate("admin", time.Now())
 	require.NoError(t, err)
 
@@ -52,7 +52,7 @@ func TestVerifyTampered(t *testing.T) {
 }
 
 func TestVerifyGarbage(t *testing.T) {
-	m := NewTokenManager("secret", time.Hour, "xm-companies")
+	m := NewTokenManager("secret", time.Hour, "xm-go-test")
 	_, err := m.Verify("not-a-jwt")
 	assert.ErrorIs(t, err, ErrInvalidToken)
 }
